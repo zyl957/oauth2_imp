@@ -1,0 +1,88 @@
+server:
+  port: 9000
+  servlet:
+    context-path: /
+  compression:
+    enabled: true
+    mime-types: text/html,text/xml,text/plain,text/css,text/javascript,application/javascript,application/json
+    min-response-size: 1024
+
+spring:
+  # 数据源配置
+  datasource:
+    url: jdbc:mysql://localhost:3306/sso_db?useUnicode=true&characterEncoding=UTF-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: sso_user
+    password: 1234
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      connection-timeout: 30000
+      maximum-pool-size: 20
+      minimum-idle: 5
+      idle-timeout: 300000
+      max-lifetime: 1200000
+      connection-test-query: SELECT 1
+  
+  # JPA 配置
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect
+        format_sql: true
+        jdbc:
+          batch_size: 20
+        order_inserts: true
+        order_updates: true
+        generate_statistics: false
+    open-in-view: false
+  
+  # Thymeleaf 配置
+  thymeleaf:
+    cache: false
+    prefix: classpath:/templates/
+    suffix: .html
+    mode: HTML
+    encoding: UTF-8
+    servlet:
+      content-type: text/html
+  
+  # 安全配置
+  security:
+    oauth2:
+      authorizationserver:
+        endpoint:
+          authorization-uri: /oauth2/authorize
+          token-uri: /oauth2/token
+          jwk-set-uri: /oauth2/jwks
+        issuer: http://localhost:9000
+
+# # 企业微信配置
+# wecom:
+#   corp-id: ${WECOM_CORP_ID:ww1234567890abcdef}
+#   agent-id: ${WECOM_AGENT_ID:1000001}
+#   secret: ${WECOM_SECRET:your-secret-here}
+#   redirect-uri: ${WECOM_REDIRECT_URI:http://localhost:9000/auth/wecom/callback}
+
+# 日志配置
+logging:
+  level:
+    com.yourcompany.sso: DEBUG
+    org.springframework.security: INFO
+    org.springframework.security.oauth2: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  file:
+    name: logs/sso-application.log
+  pattern:
+    file: "%d{yyyy-MM-dd HH:mm:ss} - %logger{36} - %msg%n"
+
+# 应用特定配置
+app:
+  jwt:
+    expiration: 86400000 # 24小时
+    secret: your-jwt-secret-key-here-make-it-very-long-and-secure
+  password:
+    strength: medium # weak, medium, strong
+    expiration-days: 90
