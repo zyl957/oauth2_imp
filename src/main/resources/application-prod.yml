@@ -14,6 +14,6 @@ spring:
 
 logging:
   level:
-    com.yourcompany.sso: INFO
+    cn.ac.impcas.oauth2_imp.handler: INFO
     org.springframework.security: WARN
     org.springframework.security.oauth2: WARN

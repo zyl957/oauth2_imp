@@ -1,8 +1,7 @@
 package cn.ac.impcas.oauth2_imp.model;
 
 import java.time.LocalDateTime;
-
-import com.fasterxml.jackson.annotation.JsonBackReference;
+import java.util.Objects;
 
 import jakarta.persistence.*;
 import lombok.*;
@@ -19,12 +18,9 @@ public class WeComBinding {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     
-    // 一对一关系，共享主键
-    @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_account_id")
-    @MapsId  // 共享主键，wecom_binding.id = user_account.id
-    @JsonBackReference
-    private UserAccount userAccount;
+    // 只存储用户ID，而不是对象引用
+    @Column(name = "user_account_id", unique = true)
+    private Long userAccountId;  // 改为存储ID而不是对象
     
     @Column(name = "wecom_user_id", nullable = false, unique = true)
     private String weComUserId;

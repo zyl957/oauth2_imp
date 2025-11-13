@@ -12,9 +12,13 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.AuthenticationFailureHandler;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+import org.springframework.security.web.authentication.logout.LogoutSuccessHandler;
 
+import cn.ac.impcas.oauth2_imp.handler.CustomAuthenticationFailureHandler;
 import cn.ac.impcas.oauth2_imp.handler.CustomAuthenticationSuccessHandler;
+import cn.ac.impcas.oauth2_imp.handler.CustomLogoutSuccessHandler;
 import cn.ac.impcas.oauth2_imp.service.CustomUserDetailsService;
 
 @Configuration
@@ -43,35 +47,56 @@ public class SecurityConfig {
                     "/css/**",
                     "/js/**",
                     "/images/**",
-                    "/error"
+                    "/error",
+                    "/public/**", 
+                    "/api/public/**"
                 ).permitAll()
+                // 管理员认证的路径
+                .requestMatchers("/admin/**").hasAnyRole("ADMIN", "SUPER_ADMIN")
+                .requestMatchers("/api/admin/**").hasAnyRole("ADMIN", "SUPER_ADMIN")
                 // 需要认证的路径
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form
                 .loginPage("/login")
                 .loginProcessingUrl("/login")
+                .usernameParameter("username")
+                .passwordParameter("password")
                 .successHandler(authenticationSuccessHandler())
-                .failureUrl("/login?error=true")
+                .failureHandler(authenticationFailureHandler())
                 .permitAll()
             )
             .logout(logout -> logout
                 .logoutUrl("/logout")
-                .logoutSuccessUrl("/login?logout=true")
+                .logoutSuccessHandler(logoutSuccessHandler())
                 .invalidateHttpSession(true)
-                .deleteCookies("JSESSIONID")
+                .deleteCookies("JSESSIONID", "remember-me")
                 .permitAll()
             )
             // .oauth2Login(oauth2 -> oauth2
             //     .loginPage("/login")
-            //     .successHandler(authenticationSuccessHandler())
+            //     .successHandler( authenticationSuccessHandler())
+            //     .failureHandler(authenticationFailureHandler())
             // )
+            .rememberMe(remember -> remember
+                .key("uniqueAndSecret")
+                .tokenValiditySeconds(86400) // 24小时
+                .userDetailsService(userDetailsService)
+            )
             .sessionManagement(session -> session
                 .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
                 .maximumSessions(1)
+                .maxSessionsPreventsLogin(false)
+                .expiredUrl("/login?expired=true")
+            )
+            .exceptionHandling(exception -> exception
+                .accessDeniedPage("/access-denied")
             )
             .csrf(csrf -> csrf
-                .ignoringRequestMatchers("/auth/wecom/callback")
+                .ignoringRequestMatchers(
+                    "/auth/wecom/callback",
+                    "/api/public/**"
+                    )
             );
 
         return http.build();
@@ -97,5 +122,15 @@ public class SecurityConfig {
     @Bean
     public AuthenticationSuccessHandler authenticationSuccessHandler() {
         return new CustomAuthenticationSuccessHandler();
+    }
+
+    @Bean
+    public AuthenticationFailureHandler authenticationFailureHandler() {
+        return new CustomAuthenticationFailureHandler();
+    }
+
+    @Bean
+    public LogoutSuccessHandler logoutSuccessHandler(){
+        return new CustomLogoutSuccessHandler();
     }
 }

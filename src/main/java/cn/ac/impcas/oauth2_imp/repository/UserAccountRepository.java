@@ -55,7 +55,7 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, Long> 
     // 复杂查询
     @Query("SELECT u FROM UserAccount u WHERE " +
            "LOWER(u.username) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
-           "LOWER(u.fullName) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
+           "LOWER(u.name) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
            "LOWER(u.department) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
            "LOWER(u.corporateEmail) LIKE LOWER(CONCAT('%', :keyword, '%'))")
     List<UserAccount> searchByKeyword(@Param("keyword") String keyword);
@@ -89,7 +89,7 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, Long> 
     
     boolean existsByCorporateEmail(String corporateEmail);
     
-    boolean existsByPrimaryPhone(String primaryPhone);
+    boolean existsByTel(String tel);
     
     boolean existsByWeComUserId(String weComUserId);
 }

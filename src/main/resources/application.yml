@@ -10,9 +10,9 @@ server:
 spring:
   # 数据源配置
   datasource:
-    url: jdbc:mysql://localhost:3306/sso_db?useUnicode=true&characterEncoding=UTF-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
-    username: sso_user
-    password: 1234
+    url: jdbc:mysql://localhost:3306/oauth2_imp?useUnicode=true&characterEncoding=UTF-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: admin
     driver-class-name: com.mysql.cj.jdbc.Driver
     hikari:
       connection-timeout: 30000
@@ -25,7 +25,7 @@ spring:
   # JPA 配置
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: create-drop
     show-sql: true
     properties:
       hibernate:
@@ -37,7 +37,16 @@ spring:
         order_updates: true
         generate_statistics: false
     open-in-view: false
+    defer-datasource-initialization: true  # 确保在Hibernate初始化后执行SQL脚本
   
+    # SQL 初始化配置
+  sql:
+    init:
+      mode: always  # 总是初始化数据
+      platform: mysql
+      schema-locations: classpath:schema-mysql.sql
+      data-locations: classpath:data-mysql.sql
+
   # Thymeleaf 配置
   thymeleaf:
     cache: false
@@ -68,15 +77,13 @@ spring:
 # 日志配置
 logging:
   level:
-    com.yourcompany.sso: DEBUG
+    cn.ac.impcas.oauth2_imp.handler:  DEBUG
     org.springframework.security: INFO
-    org.springframework.security.oauth2: INFO
-    org.hibernate.SQL: DEBUG
-    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
   file:
     name: logs/sso-application.log
-  pattern:
-    file: "%d{yyyy-MM-dd HH:mm:ss} - %logger{36} - %msg%n"
 
 # 应用特定配置
 app:
@@ -86,3 +93,5 @@ app:
   password:
     strength: medium # weak, medium, strong
     expiration-days: 90
+  initialization:
+    create-test-data: true

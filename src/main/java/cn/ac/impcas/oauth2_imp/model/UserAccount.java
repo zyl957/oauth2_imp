@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -12,6 +13,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import jakarta.persistence.*;
@@ -43,22 +45,25 @@ public class UserAccount implements UserDetails {
     
     @Builder.Default
     @Column(name = "account_non_expired")
-    private boolean accountNonExpired = true;
+    private Boolean accountNonExpired = true;
     
     @Builder.Default
     @Column(name = "account_non_locked")
-    private boolean accountNonLocked = true;
+    private Boolean accountNonLocked = true;
     
     @Builder.Default
     @Column(name = "credentials_non_expired")
-    private boolean credentialsNonExpired = true;
+    private Boolean credentialsNonExpired = true;
     
     @Builder.Default
     @Column(name = "enabled")
-    private boolean enabled = true;
+    private Boolean enabled = true;
     
     // ==================== 个人信息字段 ====================
     
+    @Column(name = "name")
+    private String name; // 姓名
+
     @Column(name = "department")
     private String department; // 部门/科室
     
@@ -135,9 +140,10 @@ public class UserAccount implements UserDetails {
     @Builder.Default
     private Set<Role> roles = new HashSet<>();
     
-    @OneToOne(mappedBy = "userAccount", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @JsonManagedReference
-    private WeComBinding weComBinding;
+    // // 一对一关系 - 使用 @JsonIgnore 避免序列化循环
+    // @OneToOne(mappedBy = "userAccount", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    // @JsonIgnore
+    // private WeComBinding weComBinding;
     
     @Builder.Default
     @OneToMany(mappedBy = "userAccount", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
@@ -152,22 +158,22 @@ public class UserAccount implements UserDetails {
     }
     
     @Override
-    public boolean isAccountNonExpired() {
+    public Boolean isAccountNonExpired() {
         return accountNonExpired;
     }
     
     @Override
-    public boolean isAccountNonLocked() {
+    public Boolean isAccountNonLocked() {
         return accountNonLocked && (lockedUntil == null || lockedUntil.isBefore(LocalDateTime.now()));
     }
     
     @Override
-    public boolean isCredentialsNonExpired() {
+    public Boolean isCredentialsNonExpired() {
         return credentialsNonExpired;
     }
     
     @Override
-    public boolean isEnabled() {
+    public Boolean isEnabled() {
         return enabled;
     }
     
@@ -198,7 +204,7 @@ public class UserAccount implements UserDetails {
     /**
      * 检查是否绑定企业微信
      */
-    public boolean isWeComBound() {
+    public Boolean isWeComBound() {
         return WeComStatus.BOUND.equals(weComStatus) && 
                weComUserId != null && 
                !weComUserId.trim().isEmpty();
