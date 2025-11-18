@@ -41,7 +41,8 @@ public class CustomUserDetailsService implements UserDetailsService {
             return cachedUser;
         }
         
-        UserAccount userAccount = userAccountRepository.findByUsername(username)
+        // 使用带有 roles 的查询方法
+        UserAccount userAccount = userAccountRepository.findByUsernameWithRoles(username)
                 .orElseThrow(() -> {
                     log.warn("用户不存在: {}", username);
                     return new UsernameNotFoundException("用户不存在: " + username);
@@ -83,7 +84,7 @@ public class CustomUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByWeComUserId(String weComUserId) {
         log.info("通过企业微信用户ID加载用户: {}", weComUserId);
         
-        UserAccount userAccount = userAccountRepository.findByWeComUserId(weComUserId)
+        UserAccount userAccount = userAccountRepository.findByWeComUserIdWithRoles(weComUserId)
                 .orElseThrow(() -> {
                     log.warn("企业微信用户未绑定: {}", weComUserId);
                     return new UsernameNotFoundException("企业微信用户未绑定: " + weComUserId);

@@ -49,12 +49,14 @@ public class SecurityConfig {
                     "/images/**",
                     "/error",
                     "/public/**", 
-                    "/api/public/**"
+                    "/api/public/**",
+                    "/test/**"
                 ).permitAll()
                 // 管理员认证的路径
                 .requestMatchers("/admin/**").hasAnyRole("ADMIN", "SUPER_ADMIN")
                 .requestMatchers("/api/admin/**").hasAnyRole("ADMIN", "SUPER_ADMIN")
                 // 需要认证的路径
+                .requestMatchers("/user/**").authenticated()
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form

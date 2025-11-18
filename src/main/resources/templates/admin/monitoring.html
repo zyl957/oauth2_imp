@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统监控 - 统一身份认证</title>
+    <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
+    <link th:href="@{/css/bootstrap-icons.css}" rel="stylesheet">
+    <style>
+        .stats-card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        }
+        .monitoring-section {
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}">
+                <i class="bi bi-shield-lock"></i> 统一身份认证
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text me-3">
+                    <i class="bi bi-person-circle"></i> 
+                    <span sec:authentication="name">管理员</span>
+                </span>
+                <div class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        管理菜单
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/admin/dashboard}">控制台</a></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/users}">用户管理</a></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/applications}">应用管理</a></li>
+                        <li><a class="dropdown-item active" th:href="@{/admin/monitoring}">系统监控</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" th:href="@{/user/profile}">个人资料</a></li>
+                        <li><a class="dropdown-item" th:href="@{/logout}">退出登录</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- 页面标题 -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="bi bi-graph-up"></i> 系统监控</h2>
+            <span>
+                <button class="btn btn-outline-primary" onclick="location.reload()">
+                <i class="bi bi-arrow-clockwise"></i> 刷新数据
+            </button>
+            <a th:href="@{/admin/dashboard}" class="btn btn-primary">
+                <i class="bi bi-arrow-left"></i> 返回控制台
+            </a>
+        </span>
+            
+        </div>
+
+        <!-- 实时统计 -->
+        <div class="monitoring-section">
+            <h4 class="mb-3"><i class="bi bi-speedometer2"></i> 实时统计</h4>
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="card stats-card bg-primary text-white">
+                        <div class="card-body text-center">
+                            <h3 th:text="${totalUsers}">0</h3>
+                            <p>总用户数</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="card stats-card bg-success text-white">
+                        <div class="card-body text-center">
+                            <h3 th:text="${activeUsers}">0</h3>
+                            <p>活跃用户</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="card stats-card bg-warning text-dark">
+                        <div class="card-body text-center">
+                            <h3 th:text="${lockedUsers}">0</h3>
+                            <p>锁定用户</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="card stats-card bg-info text-white">
+                        <div class="card-body text-center">
+                            <h3 th:text="${wecomBoundUsers}">0</h3>
+                            <p>企业微信绑定</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="card stats-card bg-secondary text-white">
+                        <div class="card-body text-center">
+                            <h3 th:text="${todayLogins}">0</h3>
+                            <p>今日登录</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="card stats-card bg-dark text-white">
+                        <div class="card-body text-center">
+                            <h3>0</h3>
+                            <p>在线用户</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 系统状态 -->
+        <div class="row monitoring-section">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="bi bi-cpu"></i> 系统状态</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group list-group-flush">
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                数据库连接
+                                <span class="badge bg-success">正常</span>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                认证服务
+                                <span class="badge bg-success">运行中</span>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                会话管理
+                                <span class="badge bg-success">正常</span>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                系统负载
+                                <span class="badge bg-info">正常</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="bi bi-clock-history"></i> 最近活动</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i>
+                            登录趋势分析和异常检测功能开发中...
+                        </div>
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <small class="text-muted">刚刚</small><br>
+                                <span>用户 admin 登录系统</span>
+                            </li>
+                            <li class="mb-2">
+                                <small class="text-muted">5分钟前</small><br>
+                                <span>用户 zhangsan 修改个人信息</span>
+                            </li>
+                            <li class="mb-2">
+                                <small class="text-muted">10分钟前</small><br>
+                                <span>系统自动备份完成</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 功能框架 -->
+        <div class="row monitoring-section">
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="bi bi-graph-up-arrow"></i> 登录趋势分析</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-warning">
+                            <i class="bi bi-tools"></i>
+                            登录趋势分析功能开发中...
+                        </div>
+                        <p class="text-muted small">将显示每日/每周/每月的登录统计图表</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="bi bi-exclamation-triangle"></i> 异常登录检测</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-warning">
+                            <i class="bi bi-tools"></i>
+                            异常登录检测功能开发中...
+                        </div>
+                        <p class="text-muted small">将检测异常IP、频繁失败登录等安全事件</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="bi bi-shield-check"></i> 安全状态</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle"></i>
+                            系统安全状态良好
+                        </div>
+                        <ul class="list-unstyled small">
+                            <li><i class="bi bi-check text-success"></i> 密码策略已启用</li>
+                            <li><i class="bi bi-check text-success"></i> 账户锁定机制正常</li>
+                            <li><i class="bi bi-check text-success"></i> 会话管理正常</li>
+                            <li><i class="bi bi-dash text-muted"></i> 双因子认证待配置</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

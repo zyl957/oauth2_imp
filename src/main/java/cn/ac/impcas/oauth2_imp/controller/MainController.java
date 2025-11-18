@@ -16,7 +16,7 @@ public class MainController {
     @Autowired
     UserAccountRepository userAccountRepository;
 
-    @GetMapping("/login")
+    @GetMapping({"/login", "/"})
     public String login(@RequestParam(value = "error", required = false) String error,
                        @RequestParam(value = "logout", required = false) String logout,
                        @RequestParam(value = "expired", required = false) String expired,
@@ -41,30 +41,4 @@ public class MainController {
         return "access-denied";
     }
 
-    @GetMapping("/dashboard")
-    public String dashboard(Authentication authentication, Model model) {
-        // 直接从 SecurityContext 获取用户信息，避免重复查询
-        UserAccount user = (UserAccount) authentication.getPrincipal();
-        model.addAttribute("user", user);
-        model.addAttribute("wecomBound", user.isWeComBound());
-        
-        return "dashboard";
-    }
-
-    @GetMapping("/admin/dashboard")
-    public String adminDashboard(Authentication authentication, Model model) {
-        UserAccount user = (UserAccount) authentication.getPrincipal();
-        model.addAttribute("user", user);
-        
-        // 添加管理员特定的数据 - 这些查询是必要的
-        long totalUsers = userAccountRepository.count();
-        long activeUsers = userAccountRepository.countActiveUsers();
-        long wecomBoundUsers = userAccountRepository.countWeComBoundUsers();
-        
-        model.addAttribute("totalUsers", totalUsers);
-        model.addAttribute("activeUsers", activeUsers);
-        model.addAttribute("wecomBoundUsers", wecomBoundUsers);
-        
-        return "admin/dashboard";
-    }
 }

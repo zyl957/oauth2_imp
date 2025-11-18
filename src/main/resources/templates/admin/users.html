@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户管理 - 统一身份认证</title>
+    <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
+    <link th:href="@{/css/bootstrap-icons.css}" rel="stylesheet">
+    <style>
+        .stats-card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        }
+        .user-actions .btn {
+            margin: 0 2px;
+        }
+        .table th {
+            border-top: none;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}">
+                <i class="bi bi-shield-lock"></i> 统一身份认证
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text me-3">
+                    <i class="bi bi-person-circle"></i> 
+                    <span sec:authentication="name">管理员</span>
+                </span>
+                <div class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        管理菜单
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/admin/dashboard}">控制台</a></li>
+                        <li><a class="dropdown-item active" th:href="@{/admin/users}">用户管理</a></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/applications}">应用管理</a></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/monitoring}">系统监控</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" th:href="@{/user/profile}">个人资料</a></li>
+                        <li><a class="dropdown-item" th:href="@{/logout}">退出登录</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- 页面标题和操作按钮 -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="bi bi-people"></i> 用户管理</h2>
+            <span>
+                <a th:href="@{/admin/users/create}" class="btn btn-primary">
+                    <i class="bi bi-person-plus"></i> 创建用户
+                </a>
+                <a th:href="@{/admin/dashboard}" class="btn btn-primary">
+                    <i class="bi bi-arrow-left"></i> 返回控制台
+                </a>
+            </span>
+        </div>
+
+        <!-- 成功/错误消息 -->
+        <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle"></i>
+            <span th:text="${success}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle"></i>
+            <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- 统计卡片 -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card stats-card bg-primary text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4 class="card-title" th:text="${totalUsers}">0</h4>
+                                <p class="card-text">总用户数</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="bi bi-people-fill" style="font-size: 2rem;"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card bg-success text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4 class="card-title" th:text="${activeUsers}">0</h4>
+                                <p class="card-text">活跃用户</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="bi bi-person-check" style="font-size: 2rem;"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card bg-warning text-dark">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4 class="card-title" th:text="${lockedUsers}">0</h4>
+                                <p class="card-text">锁定用户</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="bi bi-person-x" style="font-size: 2rem;"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card bg-info text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4 class="card-title" th:text="${wecomBoundUsers}">0</h4>
+                                <p class="card-text">企业微信绑定</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="bi bi-wechat" style="font-size: 2rem;"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 搜索和筛选 -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <form th:action="@{/admin/users}" method="get" class="row g-3">
+                    <div class="col-md-8">
+                        <input type="text" name="search" class="form-control" 
+                               th:value="${searchKeyword}" placeholder="搜索用户名、姓名、部门或邮箱...">
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-search"></i> 搜索
+                        </button>
+                    </div>
+                    <div class="col-md-2">
+                        <a th:href="@{/admin/users}" class="btn btn-outline-secondary w-100">
+                            <i class="bi bi-arrow-clockwise"></i> 重置
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- 用户列表 -->
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>用户ID</th>
+                                <th>用户名</th>
+                                <th>姓名</th>
+                                <th>部门</th>
+                                <th>企业邮箱</th>
+                                <th>状态</th>
+                                <th>最后登录</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="user : ${users}">
+                                <td th:text="${user.userId}">U1001</td>
+                                <td th:text="${user.username}">admin</td>
+                                <td th:text="${user.name}">系统管理员</td>
+                                <td th:text="${user.department}">IT部门</td>
+                                <td th:text="${user.corporateEmail}">admin@company.com</td>
+                                <td>
+                                    <span th:if="${user.enabled}" class="badge bg-success">正常</span>
+                                    <span th:unless="${user.enabled}" class="badge bg-danger">禁用</span>
+                                    <span th:if="${!user.accountNonLocked}" class="badge bg-warning ms-1">锁定</span>
+                                    <span th:if="${user.passwordChangeRequired}" class="badge bg-info ms-1">需改密</span>
+                                </td>
+                                <td>
+                                    <span th:if="${user.lastLoginTime}" 
+                                          th:text="${#temporals.format(user.lastLoginTime, 'yyyy-MM-dd HH:mm')}">2024-01-01 10:00</span>
+                                    <span th:unless="${user.lastLoginTime}" class="text-muted">从未登录</span>
+                                </td>
+                                <td class="user-actions">
+                                    <a th:href="@{/admin/users/edit/{id}(id=${user.id})}" 
+                                       class="btn btn-sm btn-outline-primary" title="编辑">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    
+                                    <th:block th:if="${user.accountNonLocked}">
+                                        <button type="button" class="btn btn-sm btn-outline-warning" 
+                                                data-bs-toggle="modal" 
+                                                data-bs-target="#lockModal"
+                                                th:attr="data-bs-userid=${user.id}, data-bs-username=${user.username}"
+                                                title="锁定">
+                                            <i class="bi bi-lock"></i>
+                                        </button>
+                                    </th:block>
+                                    <th:block th:unless="${user.accountNonLocked}">
+                                        <form th:action="@{/admin/users/unlock/{id}(id=${user.id})}" 
+                                              method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-outline-success" title="解锁">
+                                                <i class="bi bi-unlock"></i>
+                                            </button>
+                                        </form>
+                                    </th:block>
+                                    
+                                    <button type="button" class="btn btn-sm btn-outline-info" 
+                                            data-bs-toggle="modal" 
+                                            data-bs-target="#resetPasswordModal"
+                                            th:attr="data-bs-userid=${user.id}, data-bs-username=${user.username}"
+                                            title="重置密码">
+                                        <i class="bi bi-key"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(users)}">
+                                <td colspan="8" class="text-center text-muted py-4">
+                                    <i class="bi bi-inbox" style="font-size: 2rem;"></i>
+                                    <p class="mt-2">暂无用户数据</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 分页 -->
+                <nav th:if="${totalPages > 1}" aria-label="Page navigation">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                            <a class="page-link" th:href="@{/admin/users(page=${currentPage - 1}, size=${10})}">上一页</a>
+                        </li>
+                        <li th:each="i : ${#numbers.sequence(0, totalPages - 1)}" 
+                            class="page-item" th:classappend="${i == currentPage} ? 'active'">
+                            <a class="page-link" th:href="@{/admin/users(page=${i}, size=${10})}" th:text="${i + 1}">1</a>
+                        </li>
+                        <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
+                            <a class="page-link" th:href="@{/admin/users(page=${currentPage + 1}, size=${10})}">下一页</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <!-- 锁定用户确认模态框 -->
+    <div class="modal fade" id="lockModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">确认锁定用户</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>确定要锁定用户 <strong id="lockUsername"></strong> 吗？</p>
+                    <p class="text-muted small">锁定后用户将无法登录系统。</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <form id="lockForm" method="post">
+                        <button type="submit" class="btn btn-warning">确认锁定</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 重置密码模态框 -->
+    <div class="modal fade" id="resetPasswordModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">重置用户密码</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="resetPasswordForm" method="post">
+                    <div class="modal-body">
+                        <p>为用户 <strong id="resetUsername"></strong> 重置密码：</p>
+                        <div class="mb-3">
+                            <label for="newPassword" class="form-label">新密码</label>
+                            <input type="password" class="form-control" id="newPassword" name="newPassword" 
+                                   pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$"
+                                   required>
+                            <div class="form-text">密码必须包含大小写字母、数字和特殊字符，且长度至少8位</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="confirmPassword" class="form-label">确认密码</label>
+                            <input type="password" class="form-control" id="confirmPassword" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                        <button type="submit" class="btn btn-primary">重置密码</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script th:src=@{/js/bootstrap.bundle.min.js}></script>
+    
+    <script>
+        // 锁定用户模态框处理
+        const lockModal = document.getElementById('lockModal');
+        if (lockModal) {
+            lockModal.addEventListener('show.bs.modal', function (event) {
+                const button = event.relatedTarget;
+                const userId = button.getAttribute('data-bs-userid');
+                const username = button.getAttribute('data-bs-username');
+                
+                document.getElementById('lockUsername').textContent = username;
+                document.getElementById('lockForm').action = `/admin/users/lock/${userId}`;
+            });
+        }
+
+        // 重置密码模态框处理
+        const resetPasswordModal = document.getElementById('resetPasswordModal');
+        if (resetPasswordModal) {
+            resetPasswordModal.addEventListener('show.bs.modal', function (event) {
+                const button = event.relatedTarget;
+                const userId = button.getAttribute('data-bs-userid');
+                const username = button.getAttribute('data-bs-username');
+                
+                document.getElementById('resetUsername').textContent = username;
+                document.getElementById('resetPasswordForm').action = `/admin/users/reset-password/${userId}`;
+            });
+
+            // 密码确认验证
+            document.getElementById('resetPasswordForm').addEventListener('submit', function(e) {
+                const newPassword = document.getElementById('newPassword').value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+                
+                if (newPassword !== confirmPassword) {
+                    e.preventDefault();
+                    alert('新密码和确认密码不匹配！');
+                    return false;
+                }
+            });
+        }
+    </script>
+</body>
+</html>

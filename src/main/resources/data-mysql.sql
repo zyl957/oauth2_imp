@@ -34,11 +34,11 @@ INSERT IGNORE INTO user_account (
     department,  corporate_email, personal_email, 
     tel, created_by, source_system
 ) VALUES 
-(1, 'U1001', 'admin', '$2a$10$ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCDEFGHIJKLMNOPQ', '系统管理员', 'IT部门',   'admin@company.com', NULL, '13800138001',   'system', 'manual'),
-(2, 'U1002', 'zhangsan', '$2a$10$ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCDEFGHIJKLMNOPQ', '张三',  '技术部',   'zhangsan@company.com', 'zhangsan@school.edu', '13800138002',  'admin', 'hr_system'),
-(3, 'U1003', 'lisi', '$2a$10$ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCDEFGHIJKLMNOPQ', '李四',  '技术部',   'lisi@company.com', NULL, '13800138003', 'admin', 'hr_system'),
-(4, 'U1004', 'wangwu', '$2a$10$ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCDEFGHIJKLMNOPQ', '王五',  '产品部',  'wangwu@company.com', 'wangwu@school.edu', '13800138004',  'admin', 'hr_system'),
-(5, 'U1005', 'zhaoliu', '$2a$10$ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCDEFGHIJKLMNOPQ', '赵六',  '测试部',   'zhaoliu@company.com', NULL, '13800138005',   'admin', 'hr_system');
+(1, 'U1001', 'admin', '$2a$10$YH0BmPoJs4jxY.fXsaYPn.IFldAxKAcY.lSgD86mH/n68DKyKXPGu', '系统管理员', 'IT部门',   'admin@company.com', NULL, '13800138001',   'system', 'manual'),
+(2, 'U1002', 'zhangsan', '$2a$10$YH0BmPoJs4jxY.fXsaYPn.IFldAxKAcY.lSgD86mH/n68DKyKXPGu', '张三',  '技术部',   'zhangsan@company.com', 'zhangsan@school.edu', '13800138002',  'admin', 'hr_system'),
+(3, 'U1003', 'lisi', '$2a$10$YH0BmPoJs4jxY.fXsaYPn.IFldAxKAcY.lSgD86mH/n68DKyKXPGu', '李四',  '技术部',   'lisi@company.com', NULL, '13800138003', 'admin', 'hr_system'),
+(4, 'U1004', 'wangwu', '$2a$10$YH0BmPoJs4jxY.fXsaYPn.IFldAxKAcY.lSgD86mH/n68DKyKXPGu', '王五',  '产品部',  'wangwu@company.com', 'wangwu@school.edu', '13800138004',  'admin', 'hr_system'),
+(5, 'U1005', 'zhaoliu', '$2a$10$YH0BmPoJs4jxY.fXsaYPn.IFldAxKAcY.lSgD86mH/n68DKyKXPGu', '赵六',  '测试部',   'zhaoliu@company.com', NULL, '13800138005',   'admin', 'hr_system');
 
 -- 分配用户角色
 INSERT IGNORE INTO user_account_roles (user_id, role_id) VALUES 

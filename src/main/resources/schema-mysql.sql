@@ -1,9 +1,11 @@
 -- 创建数据库（如果不存在）
 CREATE DATABASE IF NOT EXISTS oauth2_imp 
 CHARACTER SET utf8mb4 
-COLLATE utf8mb4_unicode_ci;
+COLLATE utf8mb4_0900_ai_ci;
 
 USE oauth2_imp;
+
+SET NAMES utf8mb4;
 
 -- 角色表
 CREATE TABLE IF NOT EXISTS role (
@@ -47,14 +49,14 @@ CREATE TABLE IF NOT EXISTS user_account (
     wecom_bind_time DATETIME,
     
     password_change_required TINYINT(1) NOT NULL DEFAULT 0,
-    last_password_change DATETIME,
+    last_password_change DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     
     created_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    last_login_time DATETIME,
+    last_login_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     last_login_ip VARCHAR(45),
-    login_count INT DEFAULT 0,
-    failed_login_attempts INT DEFAULT 0,
+    login_count INT NOT NULL DEFAULT 0,
+    failed_login_attempts INT NOT NULL DEFAULT 0,
     locked_until DATETIME,
     created_by VARCHAR(100),
     source_system VARCHAR(100),

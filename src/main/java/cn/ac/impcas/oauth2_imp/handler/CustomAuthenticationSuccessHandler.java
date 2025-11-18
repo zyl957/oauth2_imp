@@ -84,20 +84,20 @@ public class CustomAuthenticationSuccessHandler implements AuthenticationSuccess
                                       HttpServletResponse response,
                                       Authentication authentication) {
         
-        // 1. 检查是否有保存的原始请求
-        SavedRequest savedRequest = requestCache.getRequest(request, response);
+        // // 1. 检查是否有保存的原始请求
+        // SavedRequest savedRequest = requestCache.getRequest(request, response);
         
-        if (savedRequest != null) {
-            String redirectUrl = savedRequest.getRedirectUrl();
+        // if (savedRequest != null) {
+        //     String redirectUrl = savedRequest.getRedirectUrl();
             
-            // 验证重定向URL的安全性
-            if (isSafeRedirectUrl(redirectUrl)) {
-                log.debug("使用保存的请求URL: {}", redirectUrl);
-                return redirectUrl;
-            } else {
-                log.warn("不安全的重定向URL被拒绝: {}", redirectUrl);
-            }
-        }
+        //     // 验证重定向URL的安全性
+        //     if (isSafeRedirectUrl(redirectUrl)) {
+        //         log.debug("使用保存的请求URL: {}", redirectUrl);
+        //         return redirectUrl;
+        //     } else {
+        //         log.warn("不安全的重定向URL被拒绝: {}", redirectUrl);
+        //     }
+        // }
         
         // 2. 检查请求参数中的redirect_url
         String redirectParam = request.getParameter("redirect_url");
@@ -122,14 +122,14 @@ public class CustomAuthenticationSuccessHandler implements AuthenticationSuccess
      * 获取默认的重定向URL
      */
     private String getDefaultTargetUrl(Authentication authentication) {
-        // 可以根据用户角色跳转到不同的默认页面
-        if (authentication.getAuthorities().stream()
-            .anyMatch(auth -> auth.getAuthority().equals("ROLE_ADMIN") || 
-                             auth.getAuthority().equals("ROLE_SUPER_ADMIN"))) {
-            return "/admin/dashboard";
-        }
+        // // 可以根据用户角色跳转到不同的默认页面
+        // if (authentication.getAuthorities().stream()
+        //     .anyMatch(auth -> auth.getAuthority().equals("ROLE_ADMIN") || 
+        //                      auth.getAuthority().equals("ROLE_SUPER_ADMIN"))) {
+        //     return "/admin/dashboard";
+        // }
         
-        return "/dashboard";
+        return "/user/profile";
     }
 
     /**

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${user.id != null} ? '编辑用户 - 统一身份认证' : '创建用户 - 统一身份认证'">创建用户 - 统一身份认证</title>
+    <!-- 本地 Bootstrap CSS -->
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+    <!-- 本地 Bootstrap Icons -->
+    <link href="/css/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        .username-hint {
+            font-size: 0.875rem;
+            padding: 8px 12px;
+            border-radius: 4px;
+            margin-top: 4px;
+        }
+        .hint-info {
+            background-color: #e3f2fd;
+            border-left: 4px solid #2196f3;
+        }
+        .hint-warning {
+            background-color: #fff3e0;
+            border-left: 4px solid #ff9800;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}">
+                <i class="bi bi-shield-lock"></i> 统一身份认证
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text me-3">
+                    <i class="bi bi-person-circle"></i> 
+                    <span sec:authorize="isAuthenticated()" sec:authentication="name">管理员</span>
+                </span>
+                <div class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        管理菜单
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/admin/dashboard}">控制台</a></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/users}">用户管理</a></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/applications}">应用管理</a></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/monitoring}">系统监控</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" th:href="@{/user/profile}">个人资料</a></li>
+                        <li><a class="dropdown-item" th:href="@{/logout}">退出登录</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <!-- 页面标题 -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>
+                        <i class="bi" th:classappend="${user.id != null} ? 'bi-person-check' : 'bi-person-plus'"></i>
+                        <span th:text="${user.id != null} ? '编辑用户' : '创建用户'">创建用户</span>
+                    </h2>
+                    <a th:href="@{/admin/users}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> 返回列表
+                    </a>
+                </div>
+
+                <!-- 成功/错误消息 -->
+                <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="bi bi-check-circle"></i>
+                    <span th:text="${success}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <span th:text="${error}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <!-- 用户表单 -->
+                <div class="card">
+                    <div class="card-body">
+                        <form th:action="${user.id != null} ? @{/admin/users/edit/{id}(id=${user.id}) : @{/admin/users/create}}" 
+                              method="post" id="userForm">
+                            
+                            <!-- 基础信息 -->
+                            <h5 class="card-title mb-3"><i class="bi bi-info-circle"></i> 基础信息</h5>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">姓名 *</label>
+                                <input type="text" class="form-control" name="name" 
+                                       th:value="${user.name}" 
+                                       id="nameInput"
+                                       required>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">企业邮箱</label>
+                                    <input type="email" class="form-control" name="corporateEmail" 
+                                           th:value="${user.corporateEmail}" 
+                                           id="emailInput"
+                                           onblur="handleEmailChange()">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">用户名 *</label>
+                                    <input type="text" class="form-control" name="username"  
+                                           id="usernameInput"
+                                           th:readonly="${user.id != null}"
+                                           required
+                                           onblur="handleUsernameChange()">
+                                    <div class="form-text" th:if="${user.id != null}">用户名创建后不可修改</div>
+                                    
+                                    <!-- 用户名提示区域 -->
+                                    <div id="usernameHint" class="username-hint" style="display: none;"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">部门</label>
+                                <input type="text" class="form-control" name="department" 
+                                       th:value="${user.department}">
+                            </div>
+
+                            <!-- 联系信息 -->
+                            <h5 class="card-title mb-3 mt-4"><i class="bi bi-telephone"></i> 联系信息</h5>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">个人邮箱</label>
+                                <input type="email" class="form-control" name="personalEmail" 
+                                       th:value="${user.personalEmail}">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">手机号码</label>
+                                <input type="tel" class="form-control" name="tel" 
+                                       th:value="${user.tel}">
+                            </div>
+
+                            <!-- 账户设置 -->
+                            <h5 class="card-title mb-3 mt-4"><i class="bi bi-gear"></i> 账户设置</h5>
+                            
+                            <div class="mb-3" th:if="${user.id != null}">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="enabled" 
+                                           th:checked="${user.enabled}" id="enabled">
+                                    <label class="form-check-label" for="enabled">
+                                        启用账户
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="mb-3" th:unless="${user.id != null}">
+                                <label class="form-label">初始密码 *</label>
+                                <input type="password" class="form-control" name="initialPassword" 
+                                       pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$"
+                                       required>
+                                <div class="form-text">密码必须包含大小写字母、数字和特殊字符，且长度至少8位</div>
+                            </div>
+
+                            <!-- 表单操作 -->
+                            <div class="form-actions mt-4 pt-3 border-top">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi" th:classappend="${user.id != null} ? 'bi-check-circle' : 'bi-person-plus'"></i>
+                                    <span th:text="${user.id != null} ? '更新用户' : '创建用户'">创建用户</span>
+                                </button>
+                                <a th:href="@{/admin/users}" class="btn btn-secondary ms-2">取消</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 本地 Bootstrap JS Bundle (包含 Popper) -->
+    <script src="/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // 生成6位日期字符串 (YYMMDD格式)
+        function generateDateSuffix() {
+            const now = new Date();
+            const year = now.getFullYear().toString().slice(-2);
+            const month = (now.getMonth() + 1).toString().padStart(2, '0');
+            const day = now.getDate().toString().padStart(2, '0');
+            return year + month + day;
+        }
+
+        // 处理企业邮箱变化
+        function handleEmailChange() {
+            const emailInput = document.getElementById('emailInput');
+            const usernameInput = document.getElementById('usernameInput');
+            const hintDiv = document.getElementById('usernameHint');
+            
+            const email = emailInput.value.trim();
+            
+            if (email) {
+                // 如果填写了企业邮箱，自动提取@前的部分作为用户名
+                const atIndex = email.indexOf('@');
+                if (atIndex > 0) {
+                    const username = email.substring(0, atIndex);
+                    usernameInput.value = username;
+                    
+                    // 显示提示信息
+                    hintDiv.innerHTML = '<i class="bi bi-info-circle"></i> 用户名已根据企业邮箱自动生成';
+                    hintDiv.className = 'username-hint hint-info';
+                    hintDiv.style.display = 'block';
+                }
+            } else {
+                // 清空企业邮箱时，隐藏提示
+                hintDiv.style.display = 'none';
+            }
+        }
+
+        // 处理用户名变化（当没有企业邮箱时）
+        function handleUsernameChange() {
+            const emailInput = document.getElementById('emailInput');
+            const usernameInput = document.getElementById('usernameInput');
+            const hintDiv = document.getElementById('usernameHint');
+            
+            const email = emailInput.value.trim();
+            let username = usernameInput.value.trim();
+            
+            // 只有在没有企业邮箱的情况下才自动添加日期后缀
+            if (!email && username) {
+                const dateSuffix = generateDateSuffix();
+                
+                // 检查是否已经有日期后缀
+                const currentSuffix = username.slice(-6);
+                const hasDateSuffix = /^\d{6}$/.test(currentSuffix);
+                
+                if (!hasDateSuffix) {
+                    // 如果没有日期后缀，添加日期后缀
+                    const baseUsername = username;
+                    
+                    // 检查长度限制（24字符）
+                    if (baseUsername.length + 6 > 24) {
+                        // 如果超出长度，从后往前缩减基础用户名
+                        username = baseUsername.substring(0, 24 - 6);
+                    }
+                    
+                    usernameInput.value = username + dateSuffix;
+                    
+                    // 显示提示信息
+                    hintDiv.innerHTML = `<i class="bi bi-info-circle"></i> 为防止重名，已自动添加日期后缀: ${dateSuffix}`;
+                    hintDiv.className = 'username-hint hint-info';
+                    hintDiv.style.display = 'block';
+                }
+            }
+        }
+
+        // 表单提交验证
+        document.getElementById('userForm').addEventListener('submit', function(e) {
+            const emailInput = document.getElementById('emailInput');
+            const usernameInput = document.getElementById('usernameInput');
+            
+            const email = emailInput.value.trim();
+            const username = usernameInput.value.trim();
+            const dateSuffix = generateDateSuffix();
+            
+            let isValid = true;
+            let errorMessage = '';
+            
+            if (email) {
+                // 规则1: 如果填写了企业邮箱，用户名必须与企业邮箱前缀一致
+                const expectedUsername = email.substring(0, email.indexOf('@'));
+                if (username !== expectedUsername) {
+                    isValid = false;
+                    errorMessage = `用户名必须与企业邮箱前缀一致: ${expectedUsername}`;
+                }
+            } else {
+                // 规则2: 如果没有企业邮箱，用户名必须以6位日期结尾
+                const usernameSuffix = username.slice(-6);
+                if (usernameSuffix !== dateSuffix) {
+                    isValid = false;
+                    errorMessage = `用户名必须以当前日期结尾: ${dateSuffix}`;
+                }
+                
+                // 规则3: 用户名总长度不超过16字符
+                if (username.length > 16) {
+                    isValid = false;
+                    errorMessage = `用户名长度不能超过16个字符，当前长度: ${username.length}`;
+                }
+            }
+            
+            if (!isValid) {
+                e.preventDefault();
+                alert('提交失败: ' + errorMessage);
+                return false;
+            }
+            
+            return true;
+        });
+
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 如果是编辑模式，不需要初始化
+            const isEditMode = document.getElementById('usernameInput').readOnly;
+            if (!isEditMode) {
+                // 初始检查企业邮箱，如果有值则自动填充用户名
+                handleEmailChange();
+            }
+        });
+    </script>
+</body>
+</html>

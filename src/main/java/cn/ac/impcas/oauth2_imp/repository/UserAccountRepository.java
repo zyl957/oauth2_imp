@@ -62,6 +62,8 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, Long> 
     
     List<UserAccount> findByLastLoginTimeIsNull();
 
+    long countByLastLoginTimeAfter(LocalDateTime dateTime);
+
     // 复杂查询
     @Query("SELECT u FROM UserAccount u WHERE " +
            "LOWER(u.username) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
@@ -93,6 +95,10 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, Long> 
     
     @Query("SELECT u FROM UserAccount u ORDER BY u.loginCount DESC LIMIT :limit")
     List<UserAccount> findTopUsersByLoginCount(@Param("limit") int limit);
+
+
+    @Query("SELECT COUNT(u) FROM UserAccount u WHERE u.lastLoginTime >= :dateTime")
+    long countRecentLogins(@Param("dateTime") LocalDateTime dateTime);
 
     // 检查存在性
     boolean existsByUsername(String username);
