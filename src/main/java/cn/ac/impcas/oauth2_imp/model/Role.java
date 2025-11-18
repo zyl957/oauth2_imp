@@ -29,11 +29,13 @@ public class Role {
     private Set<UserAccount> users = new HashSet<>();
     
     @Builder.Default 
-    @ManyToMany(fetch = FetchType.EAGER)
+    @ManyToMany(fetch = FetchType.LAZY)  // 改为 LAZY
     @JoinTable(
         name = "role_authorities",
         joinColumns = @JoinColumn(name = "role_id"),
         inverseJoinColumns = @JoinColumn(name = "authority_id")
     )
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private Set<Authority> authorities = new HashSet<>();
 }

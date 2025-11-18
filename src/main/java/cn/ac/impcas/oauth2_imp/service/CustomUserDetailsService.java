@@ -1,5 +1,8 @@
 package cn.ac.impcas.oauth2_imp.service;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AccountExpiredException;
 import org.springframework.security.authentication.CredentialsExpiredException;
@@ -23,9 +26,20 @@ public class CustomUserDetailsService implements UserDetailsService {
     @Autowired
     private UserAccountRepository userAccountRepository;
 
+    // 添加缓存来避免重复加载
+    private final Map<String, UserAccount> userCache = new ConcurrentHashMap<>();
+
     @Override
+    @Transactional(readOnly = true)
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         log.info("尝试加载用户: {}", username);
+        
+        // 检查缓存
+        if (userCache.containsKey(username)) {
+            UserAccount cachedUser = userCache.get(username);
+            log.debug("从缓存加载用户: {}", username);
+            return cachedUser;
+        }
         
         UserAccount userAccount = userAccountRepository.findByUsername(username)
                 .orElseThrow(() -> {
@@ -34,6 +48,16 @@ public class CustomUserDetailsService implements UserDetailsService {
                 });
 
         // 检查账户状态
+        validateAccountStatus(userAccount, username);
+
+        // 放入缓存（可选，根据需求决定是否启用）
+        // userCache.put(username, userAccount);
+        
+        log.info("用户加载成功: {}", username);
+        return userAccount;
+    }
+
+    private void validateAccountStatus(UserAccount userAccount, String username) {
         if (!userAccount.isEnabled()) {
             log.warn("账户已被禁用: {}", username);
             throw new DisabledException("账户已被禁用");
@@ -50,14 +74,12 @@ public class CustomUserDetailsService implements UserDetailsService {
             log.warn("凭证已过期: {}", username);
             throw new CredentialsExpiredException("凭证已过期");
         }
-
-        log.info("用户加载成功: {}", username);
-        return userAccount;
     }
 
     /**
      * 通过企业微信用户ID加载用户
      */
+    @Transactional(readOnly = true)
     public UserDetails loadUserByWeComUserId(String weComUserId) {
         log.info("通过企业微信用户ID加载用户: {}", weComUserId);
         
@@ -67,6 +89,14 @@ public class CustomUserDetailsService implements UserDetailsService {
                     return new UsernameNotFoundException("企业微信用户未绑定: " + weComUserId);
                 });
 
-        return loadUserByUsername(userAccount.getUsername());
+        validateAccountStatus(userAccount, userAccount.getUsername());
+        return userAccount;
+    }
+
+    /**
+     * 清除用户缓存（在用户信息更新时调用）
+     */
+    public void clearUserCache(String username) {
+        userCache.remove(username);
     }
 }

@@ -25,27 +25,13 @@ public class MainController {
                        @RequestParam(value = "redirect_url", required = false) String redirectUrl,
                        Model model) {
         
-        if (error != null) {
-            model.addAttribute("error", true);
-        }
-        if (logout != null) {
-            model.addAttribute("logout", true);
-        }
-        if (expired != null) {
-            model.addAttribute("expired", true);
-        }
-        if (message != null) {
-            model.addAttribute("message", message);
-        }
-        if (username != null) {
-            model.addAttribute("username", username);
-        }
-        if (redirectUrl != null) {
-            model.addAttribute("redirectUrl", redirectUrl);
-        }
-        
-        // 生成企业微信二维码URL（如果需要）
-        // model.addAttribute("qrCodeUrl", weComService.generateQrCodeUrl(state));
+        // 简化参数处理
+        if (error != null) model.addAttribute("error", true);
+        if (logout != null) model.addAttribute("logout", true);
+        if (expired != null) model.addAttribute("expired", true);
+        if (message != null) model.addAttribute("message", message);
+        if (username != null) model.addAttribute("username", username);
+        if (redirectUrl != null) model.addAttribute("redirectUrl", redirectUrl);
         
         return "login";
     }
@@ -57,6 +43,7 @@ public class MainController {
 
     @GetMapping("/dashboard")
     public String dashboard(Authentication authentication, Model model) {
+        // 直接从 SecurityContext 获取用户信息，避免重复查询
         UserAccount user = (UserAccount) authentication.getPrincipal();
         model.addAttribute("user", user);
         model.addAttribute("wecomBound", user.isWeComBound());
@@ -69,7 +56,7 @@ public class MainController {
         UserAccount user = (UserAccount) authentication.getPrincipal();
         model.addAttribute("user", user);
         
-        // 添加管理员特定的数据
+        // 添加管理员特定的数据 - 这些查询是必要的
         long totalUsers = userAccountRepository.count();
         long activeUsers = userAccountRepository.countActiveUsers();
         long wecomBoundUsers = userAccountRepository.countWeComBoundUsers();

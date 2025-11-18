@@ -102,10 +102,10 @@ public class SecurityConfig {
         return http.build();
     }
 
-    @Bean
-    public UserDetailsService userDetailsService() {
-        return userDetailsService;
-    }
+    // @Bean
+    // public UserDetailsService userDetailsService() {
+    //     return userDetailsService;
+    // }
 
     @Bean
     public AuthenticationManager authenticationManager(HttpSecurity http) throws Exception {

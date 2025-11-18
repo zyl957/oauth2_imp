@@ -2,6 +2,7 @@ package cn.ac.impcas.oauth2_imp.repository;
 
 import cn.ac.impcas.oauth2_imp.model.UserAccount;
 
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -16,6 +17,11 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, Long> 
 
     // 基础查询方法
     Optional<UserAccount> findByUsername(String username);
+
+        // 使用 EntityGraph 避免 N+1 查询问题
+    @EntityGraph(attributePaths = {"roles"})
+    @Query("SELECT u FROM UserAccount u WHERE u.username = :username")
+    Optional<UserAccount> findByUsernameWithRoles(@Param("username") String username);
     
     Optional<UserAccount> findByUserId(String userId);
     
@@ -27,6 +33,10 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, Long> 
 
     // 企业微信相关查询
     Optional<UserAccount> findByWeComUserId(String weComUserId);
+        
+    @EntityGraph(attributePaths = {"roles"})
+    @Query("SELECT u FROM UserAccount u WHERE u.weComUserId = :weComUserId")
+    Optional<UserAccount> findByWeComUserIdWithRoles(@Param("weComUserId") String weComUserId);
     
     List<UserAccount> findByWeComStatus(UserAccount.WeComStatus status);
     

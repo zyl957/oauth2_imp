@@ -29,10 +29,11 @@ CREATE TABLE IF NOT EXISTS user_account (
     username VARCHAR(100) NOT NULL UNIQUE,
     password VARCHAR(255),
     
-    account_non_expired TINYINT(1) DEFAULT 1,
-    account_non_locked TINYINT(1) DEFAULT 1,
-    credentials_non_expired TINYINT(1) DEFAULT 1,
-    enabled TINYINT(1) DEFAULT 1,
+     -- 布尔字段添加 NOT NULL 约束
+    account_non_expired TINYINT(1) NOT NULL DEFAULT 1,
+    account_non_locked TINYINT(1) NOT NULL DEFAULT 1,
+    credentials_non_expired TINYINT(1) NOT NULL DEFAULT 1,
+    enabled TINYINT(1) NOT NULL DEFAULT 1,
     
     name VARCHAR(100) NOT NULL,
     department VARCHAR(100),
@@ -40,12 +41,12 @@ CREATE TABLE IF NOT EXISTS user_account (
     personal_email VARCHAR(255),
     tel VARCHAR(20) UNIQUE,
     
-    has_wecom_account TINYINT(1) DEFAULT 0,
+    has_wecom_account TINYINT(1) NOT NULL DEFAULT 0,
     wecom_user_id VARCHAR(128),
     wecom_status VARCHAR(20) DEFAULT 'NOT_BOUND',
     wecom_bind_time DATETIME,
     
-    password_change_required TINYINT(1) DEFAULT 0,
+    password_change_required TINYINT(1) NOT NULL DEFAULT 0,
     last_password_change DATETIME,
     
     created_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,

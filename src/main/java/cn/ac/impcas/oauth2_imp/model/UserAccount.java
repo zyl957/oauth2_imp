@@ -43,21 +43,24 @@ public class UserAccount implements UserDetails {
     @Column(name = "password")
     private String password; // 加密密码
     
+    // ==================== 登录认证字段 ====================
     @Builder.Default
-    @Column(name = "account_non_expired")
-    private Boolean accountNonExpired = true;
-    
+    @Column(name = "account_non_expired", columnDefinition = "TINYINT(1) DEFAULT 1 NOT NULL")
+    private boolean accountNonExpired = true;
+
     @Builder.Default
-    @Column(name = "account_non_locked")
-    private Boolean accountNonLocked = true;
-    
+    @Column(name = "account_non_locked", columnDefinition = "TINYINT(1) DEFAULT 1 NOT NULL")
+    private boolean accountNonLocked = true;
+
     @Builder.Default
-    @Column(name = "credentials_non_expired")
-    private Boolean credentialsNonExpired = true;
-    
+    @Column(name = "credentials_non_expired", columnDefinition = "TINYINT(1) DEFAULT 1 NOT NULL")
+    private boolean credentialsNonExpired = true;
+
     @Builder.Default
-    @Column(name = "enabled")
-    private Boolean enabled = true;
+    @Column(name = "enabled", columnDefinition = "TINYINT(1) DEFAULT 1 NOT NULL")
+    private boolean enabled = true;
+
+
     
     // ==================== 个人信息字段 ====================
     
@@ -78,8 +81,8 @@ public class UserAccount implements UserDetails {
     
     // ==================== 企业微信相关字段 ====================
     @Builder.Default
-    @Column(name = "has_wecom_account")
-    private Boolean hasWeComAccount = false; // 是否有企业微信账号
+    @Column(name = "has_wecom_account", columnDefinition = "TINYINT(1) DEFAULT 0 NOT NULL")
+    private boolean hasWeComAccount = false;
     
     @Column(name = "wecom_user_id")
     private String weComUserId; // 企业微信用户ID（冗余字段，便于查询）
@@ -94,8 +97,8 @@ public class UserAccount implements UserDetails {
     
     // ==================== 账户设置字段 ====================
     @Builder.Default
-    @Column(name = "password_change_required")
-    private Boolean passwordChangeRequired = false; // 下次登录是否需要修改密码
+    @Column(name = "password_change_required", columnDefinition = "TINYINT(1) DEFAULT 0 NOT NULL")
+    private boolean passwordChangeRequired = false;
     
     @Column(name = "last_password_change")
     private LocalDateTime lastPasswordChange; // 最后密码修改时间
@@ -131,13 +134,15 @@ public class UserAccount implements UserDetails {
     private String sourceSystem; // 来源系统（如：HR系统导入、手动创建等）
     
     // ==================== 关联关系 ====================
-    @ManyToMany(fetch = FetchType.EAGER)
+    @ManyToMany(fetch = FetchType.LAZY)  // 改为 LAZY 加载
     @JoinTable(
         name = "user_account_roles",
-        joinColumns = @JoinColumn(name = "user_id", referencedColumnName = "id"),
-        inverseJoinColumns = @JoinColumn(name = "role_id", referencedColumnName = "id")
+        joinColumns = @JoinColumn(name = "user_id"),
+        inverseJoinColumns = @JoinColumn(name = "role_id")
     )
     @Builder.Default
+    @ToString.Exclude  // 添加这个避免 toString 循环
+    @EqualsAndHashCode.Exclude  // 添加这个避免 equals/hashCode 循环
     private Set<Role> roles = new HashSet<>();
     
     // // 一对一关系 - 使用 @JsonIgnore 避免序列化循环
@@ -147,6 +152,8 @@ public class UserAccount implements UserDetails {
     
     @Builder.Default
     @OneToMany(mappedBy = "userAccount", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private List<LoginHistory> loginHistories = new ArrayList<>();
     
     // ==================== UserDetails 接口实现 ====================
@@ -158,22 +165,22 @@ public class UserAccount implements UserDetails {
     }
     
     @Override
-    public Boolean isAccountNonExpired() {
+    public boolean isAccountNonExpired() {
         return accountNonExpired;
     }
     
     @Override
-    public Boolean isAccountNonLocked() {
+    public boolean isAccountNonLocked() {
         return accountNonLocked && (lockedUntil == null || lockedUntil.isBefore(LocalDateTime.now()));
     }
     
     @Override
-    public Boolean isCredentialsNonExpired() {
+    public boolean isCredentialsNonExpired() {
         return credentialsNonExpired;
     }
     
     @Override
-    public Boolean isEnabled() {
+    public boolean isEnabled() {
         return enabled;
     }
     
@@ -204,7 +211,7 @@ public class UserAccount implements UserDetails {
     /**
      * 检查是否绑定企业微信
      */
-    public Boolean isWeComBound() {
+    public boolean isWeComBound() {
         return WeComStatus.BOUND.equals(weComStatus) && 
                weComUserId != null && 
                !weComUserId.trim().isEmpty();
